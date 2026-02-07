@@ -1,0 +1,217 @@
+﻿version: '3.8'
+
+services:
+  # ========================================
+  # 🚀 API PUBLIMATIK (CONFIGURATION POSTGRESQL NATIF)
+  # ========================================
+  publimatik-api:
+    build:
+      context: ..
+      dockerfile: Publimatik.GestionMarketing.Api/Dockerfile
+    container_name: publimatik-api
+    ports:
+      - "5000:8080"  # HTTP seulement
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Docker
+      - ASPNETCORE_URLS=http://+:8080
+      
+      # 🔗 CONNEXION POSTGRESQL (CONTENEUR TEMPORAIRE PORT 5433)
+      - ConnectionStrings__DefaultConnection=Host=host.docker.internal;Port=5433;Database=publimatik_dev;Username=postgres;Password=postgres;Include Error Detail=true;Pooling=true;MinPoolSize=1;MaxPoolSize=20;CommandTimeout=30;
+      - ConnectionStrings__Redis=redis:6379
+      
+      # 🚀 FEATURES
+      - Features__EnablePostgreSQL=true
+      - Features__EnableRedis=true
+      - Features__EnableSocialMediaPublishing=true
+      - Features__EnableAdvancedMetrics=true
+      
+      # 🔐 JWT CONFIGURATION
+      - JWT__SecretKey=VotreCleSuperSecuriseePublimatikApiJwtTokenSigningKey2024!
+      - JWT__Issuer=PublimatikAPI
+      - JWT__Audience=PublimatikClient
+      - JWT__ExpireHours=24
+      
+      # 💳 STRIPE (optionnel)
+      - Stripe__PublishableKey=${STRIPE_PUBLISHABLE_KEY:-pk_test_placeholder}
+      - Stripe__SecretKey=${STRIPE_SECRET_KEY:-sk_test_placeholder}
+      - Stripe__WebhookSecret=${STRIPE_WEBHOOK_SECRET:-whsec_placeholder_secret_for_startup}
+      
+      # 📝 LOGGING
+      - Serilog__MinimumLevel=Information
+      - Serilog__WriteTo__0__Name=Console
+      - Serilog__WriteTo__1__Name=File
+      - Serilog__WriteTo__1__Args__path=/app/logs/publimatik-.txt
+      - Serilog__WriteTo__1__Args__rollingInterval=Day
+      - Serilog__WriteTo__1__Args__retainedFileCountLimit=7
+    
+    volumes:
+      - ./media:/app/media
+      - ./logs:/app/logs
+    
+    # 🔗 DÉPENDANCES (SEULEMENT REDIS)
+    depends_on:
+      redis:
+        condition: service_healthy
+    
+    networks:
+      - publimatik-network
+    restart: unless-stopped
+    
+    # 🏥 HEALTH CHECK AMÉLIORÉ
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 60s  # Plus de temps pour le démarrage initial
+
+  # ========================================
+  # 🔄 REDIS (GARDE EN CONTENEUR)
+  # ========================================
+  redis:
+    image: redis:7-alpine
+    container_name: publimatik-redis
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - publimatik-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # ========================================
+  # 🌐 NGINX (OPTIONNEL - DÉMARRAGE CONDITIONNEL)
+  # ========================================
+  nginx:
+    image: nginx:alpine
+    container_name: publimatik-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      publimatik-api:
+        condition: service_healthy
+    networks:
+      - publimatik-network
+    restart: unless-stopped
+    profiles: ["nginx"]  # Démarrage optionnel avec: docker-compose --profile nginx up
+
+  # ========================================
+  # 📊 MONITORING SERVICES
+  # ========================================
+  prometheus:
+    image: prom/prometheus:v2.45.0
+    container_name: publimatik-prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    ports:
+      - "9090:9090"
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - '--web.enable-lifecycle'
+      - '--storage.tsdb.retention.time=7d'
+    networks:
+      - publimatik-network
+    restart: unless-stopped
+    profiles: ["monitoring"]
+
+  grafana:
+    image: grafana/grafana:10.0.0
+    container_name: publimatik-grafana
+    ports:
+      - "3001:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=publimatik123
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_INSTALL_PLUGINS=grafana-piechart-panel
+      - GF_SECURITY_ALLOW_EMBEDDING=true
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    networks:
+      - publimatik-network
+    restart: unless-stopped
+    profiles: ["monitoring"]
+
+  loki:
+    image: grafana/loki:2.9.0
+    container_name: publimatik-loki
+    ports:
+      - "3100:3100"
+    volumes:
+      - loki_data:/loki
+      - ./monitoring/loki-config.yml:/etc/loki/local-config.yaml:ro
+    networks:
+      - publimatik-network
+    restart: unless-stopped
+    command: -config.file=/etc/loki/local-config.yaml
+    profiles: ["monitoring"]
+
+  promtail:
+    image: grafana/promtail:2.9.0
+    container_name: publimatik-promtail
+    volumes:
+      - ./logs:/var/log/publimatik:ro
+      - ./monitoring/promtail-config.yml:/etc/promtail/config.yml:ro
+    networks:
+      - publimatik-network
+    restart: unless-stopped
+    command: -config.file=/etc/promtail/config.yml
+    depends_on:
+      - loki
+    profiles: ["monitoring"]
+
+  # ========================================
+  # 📧 MAILHOG (TESTING EMAIL)
+  # ========================================
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: publimatik-mailhog
+    ports:
+      - "1025:1025"  # SMTP
+      - "8025:8025"  # HTTP Interface
+    networks:
+      - publimatik-network
+    restart: unless-stopped
+
+# ========================================
+# 🌐 NETWORKS
+# ========================================
+networks:
+  publimatik-network:
+    driver: bridge
+    name: publimatik_network
+
+# ========================================
+# 💾 VOLUMES PERSISTANTS (SEULEMENT POUR LES SERVICES NÉCESSAIRES)
+# ========================================
+volumes:
+  redis_data:
+    driver: local
+    name: publimatik_redis_data
+  prometheus_data:
+    driver: local
+    name: publimatik_prometheus_data
+  grafana_data:
+    driver: local
+    name: publimatik_grafana_data
+  loki_data:
+    driver: local
+    name: publimatik_loki_data

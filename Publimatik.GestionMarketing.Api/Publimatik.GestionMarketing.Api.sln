@@ -1,0 +1,64 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.14.36301.6
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Publimatik.GestionMarketing.Api", "Publimatik.GestionMarketing.Api.csproj", "{31C07388-38F8-48EA-A71A-178D96950AF9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "ManagementEndPoint", "ManagementEndPoint", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Publimatik.Marketing.Application", "..\ManagementEndPoint\Publimatik.Marketing.Application\Publimatik.Marketing.Application.csproj", "{0F9DEADB-4211-4BA7-B874-746526E9851D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Publimatik.Marketing.Domain", "..\ManagementEndPoint\Publimatik.Marketing.Domain\Publimatik.Marketing.Domain.csproj", "{83788355-408A-4889-9B82-49E1FE69F6B2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Publimatik.Marketing.Infrastructure", "..\ManagementEndPoint\Publimatik.Marketing.Infrastructure\Publimatik.Marketing.Infrastructure.csproj", "{36B709FF-0F0C-443E-8C6A-570828B46634}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Publimatik.Marketing.Application.Tests", "..\ManagementEndPoint\Publimatik.Marketing.Application.Tests\Publimatik.Marketing.Application.Tests.csproj", "{F1730731-0279-4F38-8D74-D63FC2A12828}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Publimatik.Marketing.Infrastructure.Tests", "..\ManagementEndPoint\Publimatik.Marketing.Infrastructure.Tests\Publimatik.Marketing.Infrastructure.Tests.csproj", "{50E27A6C-DFE1-4F24-95D6-6A9DDFDC3D07}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{31C07388-38F8-48EA-A71A-178D96950AF9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{31C07388-38F8-48EA-A71A-178D96950AF9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{31C07388-38F8-48EA-A71A-178D96950AF9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{31C07388-38F8-48EA-A71A-178D96950AF9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0F9DEADB-4211-4BA7-B874-746526E9851D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0F9DEADB-4211-4BA7-B874-746526E9851D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0F9DEADB-4211-4BA7-B874-746526E9851D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0F9DEADB-4211-4BA7-B874-746526E9851D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{83788355-408A-4889-9B82-49E1FE69F6B2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{83788355-408A-4889-9B82-49E1FE69F6B2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{83788355-408A-4889-9B82-49E1FE69F6B2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{83788355-408A-4889-9B82-49E1FE69F6B2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{36B709FF-0F0C-443E-8C6A-570828B46634}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{36B709FF-0F0C-443E-8C6A-570828B46634}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{36B709FF-0F0C-443E-8C6A-570828B46634}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{36B709FF-0F0C-443E-8C6A-570828B46634}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F1730731-0279-4F38-8D74-D63FC2A12828}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F1730731-0279-4F38-8D74-D63FC2A12828}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F1730731-0279-4F38-8D74-D63FC2A12828}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F1730731-0279-4F38-8D74-D63FC2A12828}.Release|Any CPU.Build.0 = Release|Any CPU
+		{50E27A6C-DFE1-4F24-95D6-6A9DDFDC3D07}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{50E27A6C-DFE1-4F24-95D6-6A9DDFDC3D07}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{50E27A6C-DFE1-4F24-95D6-6A9DDFDC3D07}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{50E27A6C-DFE1-4F24-95D6-6A9DDFDC3D07}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{0F9DEADB-4211-4BA7-B874-746526E9851D} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{83788355-408A-4889-9B82-49E1FE69F6B2} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{36B709FF-0F0C-443E-8C6A-570828B46634} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{F1730731-0279-4F38-8D74-D63FC2A12828} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{50E27A6C-DFE1-4F24-95D6-6A9DDFDC3D07} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {0A4B55D2-F943-49CB-A0B8-63D917211B22}
+	EndGlobalSection
+EndGlobal

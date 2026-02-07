@@ -1,0 +1,373 @@
+# ========================================
+# 🔒 CONFIGURATION SÉCURISÉE PUBLIMATIK
+# Services conteneurisés avec bonnes pratiques de sécurité
+# ========================================
+
+services:
+  # 🐞 Interface de débogage pour Redis
+  redisinsight:
+    image: redis/redisinsight:latest
+    container_name: publimatik-redisinsight
+    ports:
+      - "8001:8001"  # UI Web RedisInsight
+    networks:
+      - publimatik-network
+    restart: unless-stopped
+    depends_on:
+      - redis
+    environment:
+      REDISINSIGHT_CONFIG_HOST: redis
+      REDISINSIGHT_CONFIG_PORT: 6379
+    profiles: ["monitoring"]
+
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
+    container_name: publimatik-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: publimatik
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-publimatik@secure@123!}
+      RABBITMQ_DEFAULT_VHOST: /
+    ports:
+      - "5672:5672"   # AMQP
+      - "15672:15672" # Management UI
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq:rw
+      - /etc/localtime:/etc/localtime:ro
+    networks:
+      - publimatik-network
+    restart: unless-stopped
+    user: "999:999"  # RabbitMQ user
+    read_only: false
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 30s
+      retries: 5
+      start_period: 60s
+
+  # ========================================
+  # 🚀 API PUBLIMATIK
+  # ========================================
+  publimatik-api:
+    build:
+      context: ..
+      dockerfile: Publimatik.GestionMarketing.Api/Dockerfile
+    container_name: publimatik-api
+    env_file:
+      - .env.development
+    ports:
+      - "5080:5000"  # API HTTP (port par défaut ASP.NET Core)
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      # Configuration base de données : utilise SQLite en développement
+      DB_TYPE: "${DB_TYPE:-sqlite}"
+      DB_CONNECTION_STRING: "${DB_CONNECTION_STRING:-Data Source=/app/data/publimatik_dev.db}"
+      ConnectionStrings__DefaultConnection: "${DB_CONNECTION_STRING:-Data Source=/app/data/publimatik_dev.db}"
+      ConnectionStrings__Redis: "redis:6379"
+      ConnectionStrings__RabbitMQ: "amqp://publimatik:${RABBITMQ_PASSWORD:-publimatik@secure@123!}@rabbitmq:5672/"
+      Features__EnablePostgreSQL: "false"
+      Features__EnableRedis: "true"
+      Features__EnableRabbitMQ: "true"
+      Features__EnableSocialMediaPublishing: "true"
+      Features__EnableAdvancedMetrics: "true"
+      JWT__SecretKey: "${JWT_SECRET_KEY:-VotreCleSuperSecuriseePublimatikApiJwtTokenSigningKey2024!}"
+      JWT__Issuer: "PublimatikAPI"
+      JWT__Audience: "PublimatikClient"
+      JWT__ExpireHours: "1"
+      JWT__RefreshTokenExpireDays: "7"
+      Stripe__PublishableKey: "${STRIPE_PUBLISHABLE_KEY:-pk_test_placeholder}"
+      Stripe__SecretKey: "${STRIPE_SECRET_KEY:-sk_test_placeholder}"
+      Stripe__WebhookSecret: "${STRIPE_WEBHOOK_SECRET:-whsec_placeholder_secret_for_startup}"
+      # Variables spécifiques attendues par l'API
+      REDIS_CONNECTION_STRING: "redis:6379"
+      RABBITMQ_CONNECTION_STRING: "amqp://publimatik:${RABBITMQ_PASSWORD:-publimatik@secure@123!}@rabbitmq:5672/"
+      JWT_SECRET_KEY: "${JWT_SECRET_KEY:-PublimatikSecureKey2024EnhancedWithRabbitMQ123456789ABCDEF}"
+      STRIPE_PUBLISHABLE_KEY: "${STRIPE_PUBLISHABLE_KEY:-pk_test_placeholder}"
+      STRIPE_SECRET_KEY: "${STRIPE_SECRET_KEY:-sk_test_placeholder}"
+      # Variables PostgreSQL (optionnelles en dev si SQLite utilisé)
+      DB_USER_ID: "postgres"
+      DB_PASSWORD: "${POSTGRES_PASSWORD:-postgres}"
+      DB_SERVER: "host.docker.internal"
+      DB_PORT: "5432"
+      DB_NAME: "publimatik_dev"
+      Serilog__MinimumLevel: "Information"
+      Serilog__WriteTo__0__Name: "Console"
+      Serilog__WriteTo__1__Name: "File"
+      Serilog__WriteTo__1__Args__path: "/app/logs/publimatik-.txt"
+      Serilog__WriteTo__1__Args__rollingInterval: "Day"
+      Serilog__WriteTo__1__Args__retainedFileCountLimit: "7"
+    
+    volumes:
+      - ./media:/app/media:rw
+      - ./logs:/app/logs:rw
+      - ./data:/app/data:rw  # Répertoire pour SQLite
+      - /etc/localtime:/etc/localtime:ro  # Sync timezone
+    
+    depends_on:
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    
+    networks:
+      - publimatik-network
+    
+    restart: unless-stopped
+    
+    # 🔒 SÉCURITÉ
+    # user: "1000:1000"  # Temporairement désactivé pour SQLite en développement
+    read_only: false   # Besoin d'écriture pour logs et SQLite
+    security_opt:
+      - no-new-privileges:true
+    
+    healthcheck:
+      test: ["CMD-SHELL", "dotnet --version > /dev/null 2>&1 && exit 0 || exit 1"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 60s
+
+  # ========================================
+  # ⚡ MIGRATIONS EF CORE (SQLite / PostgreSQL)
+  # ========================================
+  migrate:
+    build:
+      context: ..
+      dockerfile: Publimatik.GestionMarketing.Api/Dockerfile
+    container_name: publimatik-migrate
+    command: >
+      bash -c "dotnet ef database update --project ./Publimatik.GestionMarketing.Api --context AppDbContext"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      DB_TYPE: "${DB_TYPE:-sqlite}"
+      DB_CONNECTION_STRING: "${DB_CONNECTION_STRING:-Data Source=/app/data/publimatik_dev.db}"
+      ConnectionStrings__DefaultConnection: "${DB_CONNECTION_STRING:-Data Source=/app/data/publimatik_dev.db}"
+    volumes:
+      - ./data:/app/data:rw
+    depends_on:
+      - publimatik-api
+    networks:
+      - publimatik-network
+    restart: "no"
+
+  # ========================================
+  # 🔄 REDIS
+  # ========================================
+  redis:
+    image: redis:7.2-alpine
+    container_name: publimatik-redis
+    command: >
+      redis-server 
+      --appendonly yes 
+      --maxmemory 512mb 
+      --maxmemory-policy allkeys-lru
+      --requirepass ${REDIS_PASSWORD:-redis_secure_pass}
+    
+    # 🏥 HEALTH CHECK
+    healthcheck:
+      test: ["CMD", "redis-cli", "--no-auth-warning", "-a", "${REDIS_PASSWORD:-redis_secure_pass}", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # ========================================
+  # 📊 PROMETHEUS
+  # ========================================
+  prometheus:
+    image: prom/prometheus:v2.48.0
+    container_name: publimatik-prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+      - '--web.enable-lifecycle'
+      - '--web.enable-admin-api'
+      - '--storage.tsdb.retention.time=15d'
+      - '--storage.tsdb.retention.size=10GB'
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus:rw
+      - /etc/localtime:/etc/localtime:ro
+    networks:
+      - publimatik-network
+    restart: unless-stopped
+    
+    # 🔒 SÉCURITÉ
+    user: "65534:65534"
+    read_only: false
+    security_opt:
+      - no-new-privileges:true
+    
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:9090/-/healthy || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    
+    profiles: ["monitoring"]
+
+  # ========================================
+  # 📊 GRAFANA
+  # ========================================
+  grafana:
+    image: grafana/grafana:10.2.0
+    container_name: publimatik-grafana
+    ports:
+      - "3001:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-publimatik123}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_INSTALL_PLUGINS: grafana-piechart-panel
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_SERVER_ROOT_URL: "http://localhost:3001"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana:rw
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - /etc/localtime:/etc/localtime:ro
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    networks:
+      - publimatik-network
+    restart: unless-stopped
+    
+    # 🔒 SÉCURITÉ
+    user: "472:472"
+    read_only: false
+    security_opt:
+      - no-new-privileges:true
+    
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3000/api/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    
+    profiles: ["monitoring"]
+
+  # ========================================
+  # 📝 LOKI
+  # ========================================
+  loki:
+    image: grafana/loki:2.9.2
+    container_name: publimatik-loki
+    command: -config.file=/etc/loki/local-config.yaml
+    ports:
+      - "3100:3100"
+    volumes:
+      - loki_data:/loki:rw
+      - ./monitoring/loki-config.yml:/etc/loki/local-config.yaml:ro
+      - /etc/localtime:/etc/localtime:ro
+    networks:
+      - publimatik-network
+    restart: unless-stopped
+    
+    # 🔒 SÉCURITÉ
+    user: "10001:10001"
+    read_only: false
+    security_opt:
+      - no-new-privileges:true
+    
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:3100/ready || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    
+    profiles: ["monitoring"]
+
+  # ========================================
+  # 📤 PROMTAIL
+  # ========================================
+  promtail:
+    image: grafana/promtail:2.9.2
+    container_name: publimatik-promtail
+    command: -config.file=/etc/promtail/config.yml
+    volumes:
+      - ./logs:/var/log/publimatik:ro
+      - ./monitoring/promtail-config.yml:/etc/promtail/config.yml:ro
+      - /var/log:/var/log/host:ro
+      - /etc/localtime:/etc/localtime:ro
+    networks:
+      - publimatik-network
+    restart: unless-stopped
+    depends_on:
+      loki:
+        condition: service_healthy
+    
+    # 🔒 SÉCURITÉ
+    user: "0:0"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    
+    profiles: ["monitoring"]
+
+  # ========================================
+  # 📧 MAILHOG
+  # ========================================
+  mailhog:
+    image: mailhog/mailhog:v1.0.1
+    container_name: publimatik-mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - publimatik-network
+    restart: unless-stopped
+    
+    # 🔒 SÉCURITÉ
+    user: "1000:1000"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1 --spider", "http://localhost:8025/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    
+    profiles: ["email-testing"]
+
+# ========================================
+# 🌐 NETWORKS
+# ========================================
+networks:
+  publimatik-network:
+    driver: bridge
+    name: publimatik_secure_network
+
+# ========================================
+# 💾 VOLUMES
+# ========================================
+volumes:
+  redis_data:
+    driver: local
+    name: publimatik_redis_data
+
+  rabbitmq_data:
+    driver: local
+    name: publimatik_rabbitmq_data
+
+  prometheus_data:
+    driver: local
+    name: publimatik_prometheus_data
+
+  grafana_data:
+    driver: local
+    name: publimatik_grafana_data
+
+  loki_data:
+    driver: local
+    name: publimatik_loki_data

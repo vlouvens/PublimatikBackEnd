@@ -1,0 +1,38 @@
+﻿apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus
+    url: http://prometheus:9090
+    access: proxy
+    isDefault: true
+    version: 1
+    editable: true
+    jsonData:
+      httpMethod: GET
+      manageAlerts: true
+      prometheusType: Prometheus
+      prometheusVersion: 2.40.0
+      cacheLevel: 'High'
+      disableRecordingRules: false
+      incrementalQueryOverlapWindow: 10m
+
+  - name: Loki
+    type: loki
+    uid: loki
+    url: http://loki:3100
+    access: proxy
+    version: 1
+    editable: true
+    jsonData:
+      maxLines: 1000
+      manageAlerts: true
+      alertmanager_uid: alertmanager
+
+  - name: TestData
+    type: testdata
+    uid: testdata
+    access: proxy
+    version: 1
+    editable: false

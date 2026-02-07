@@ -1,0 +1,928 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+		"name": "PostController API - Publimatik",
+		"description": "Collection complète pour tester tous les endpoints du PostController avec authentification JWT",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "12345678"
+	},
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{authToken}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://localhost:7001",
+			"type": "string"
+		},
+		{
+			"key": "authToken",
+			"value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+			"type": "string"
+		},
+		{
+			"key": "postId",
+			"value": "123e4567-e89b-12d3-a456-426614174000",
+			"type": "string"
+		},
+		{
+			"key": "mediaId",
+			"value": "987fcdeb-51a2-43d1-9f47-123456789abc",
+			"type": "string"
+		}
+	],
+	"item": [
+		{
+			"name": "Posts Management",
+			"item": [
+				{
+					"name": "Get All Posts",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/post?page=1&pageSize=10&status=Published&platform=Facebook&startDate=2024-01-01&endDate=2024-12-31&search=marketing&sortBy=created&sortDirection=desc",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "pageSize",
+									"value": "10"
+								},
+								{
+									"key": "status",
+									"value": "Published"
+								},
+								{
+									"key": "platform",
+									"value": "Facebook"
+								},
+								{
+									"key": "startDate",
+									"value": "2024-01-01"
+								},
+								{
+									"key": "endDate",
+									"value": "2024-12-31"
+								},
+								{
+									"key": "search",
+									"value": "marketing"
+								},
+								{
+									"key": "sortBy",
+									"value": "created"
+								},
+								{
+									"key": "sortDirection",
+									"value": "desc"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Post by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/post/{{postId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"{{postId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Post (Simple)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"content\": \"Découvrez notre nouvelle fonctionnalité de gestion des posts ! ?? #Marketing #SocialMedia #Innovation\",\n  \"title\": \"Nouvelle fonctionnalité - Gestion des posts\",\n  \"platforms\": [\"Facebook\", \"Twitter\", \"LinkedIn\", \"Instagram\"],\n  \"tags\": [\"marketing\", \"innovation\", \"socialmedia\", \"nouveauté\"],\n  \"priority\": 4,\n  \"requiresApproval\": false,\n  \"mediaFiles\": [\n    {\n      \"fileName\": \"marketing-campaign.jpg\",\n      \"url\": \"https://example.com/media/marketing-campaign.jpg\",\n      \"fileType\": \"image/jpeg\",\n      \"fileSize\": 2048576\n    }\n  ]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/post",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post"
+							]
+						}
+					}
+				},
+				{
+					"name": "Create Post with State",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"content\": \"Post programmé pour demain matin ! Préparez-vous pour une annonce importante ?? #Annonce #Important\",\n  \"title\": \"Annonce importante programmée\",\n  \"state\": \"Schedule\",\n  \"platforms\": [\"Facebook\", \"Twitter\", \"LinkedIn\"],\n  \"mediaFiles\": [\n    {\n      \"fileName\": \"announcement-banner.png\",\n      \"url\": \"https://example.com/media/announcement-banner.png\",\n      \"fileType\": \"image/png\",\n      \"fileSize\": 1536000\n    }\n  ],\n  \"tags\": [\"annonce\", \"important\", \"news\"],\n  \"priority\": 5,\n  \"requiresApproval\": true,\n  \"scheduledFor\": \"2024-12-20T09:00:00Z\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/post/create-with-state",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"create-with-state"
+							]
+						}
+					}
+				},
+				{
+					"name": "Update Post",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"content\": \"Contenu mis à jour avec de nouvelles informations ! ?? #MiseAJour #Amélioration\",\n  \"title\": \"Titre mis à jour\",\n  \"platforms\": [\"Facebook\", \"Twitter\", \"LinkedIn\", \"Instagram\"],\n  \"tags\": [\"mise-a-jour\", \"amélioration\", \"nouveau\"],\n  \"priority\": 3,\n  \"requiresApproval\": false,\n  \"scheduledFor\": \"2024-12-21T14:30:00Z\",\n  \"status\": \"Draft\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/post/{{postId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"{{postId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Post",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/post/{{postId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"{{postId}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "Duplicate Post",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"newTitle\": \"Copie - Nouveau titre pour le post dupliqué\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/post/{{postId}}/duplicate",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"{{postId}}",
+								"duplicate"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Publishing & Scheduling",
+			"item": [
+				{
+					"name": "Publish Post Now",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/post/{{postId}}/publish",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"{{postId}}",
+								"publish"
+							]
+						}
+					}
+				},
+				{
+					"name": "Publish Post Now (Detailed)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/post/{{postId}}/publish-now",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"{{postId}}",
+								"publish-now"
+							]
+						}
+					}
+				},
+				{
+					"name": "Schedule Post",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"scheduledFor\": \"2024-12-25T10:00:00Z\",\n  \"targetPlatforms\": [\"Facebook\", \"Twitter\", \"LinkedIn\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/post/{{postId}}/schedule",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"{{postId}}",
+								"schedule"
+							]
+						}
+					}
+				},
+				{
+					"name": "Advanced Publish",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"platforms\": [\"Facebook\", \"Twitter\", \"LinkedIn\"],\n  \"customMessage\": \"Message personnalisé pour cette publication spéciale ! ??\",\n  \"notifyFollowers\": true,\n  \"includeAnalytics\": true,\n  \"platformSpecificSettings\": {\n    \"Facebook\": {\n      \"targetAudience\": \"business\",\n      \"boostPost\": true\n    },\n    \"Twitter\": {\n      \"useHashtags\": true,\n      \"threadPost\": false\n    },\n    \"LinkedIn\": {\n      \"publishToCompanyPage\": true,\n      \"targetProfessionals\": true\n    }\n  }\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/post/{{postId}}/advanced-publish",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"{{postId}}",
+								"advanced-publish"
+							]
+						}
+					}
+				},
+				{
+					"name": "Advanced Schedule",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"scheduledFor\": \"2024-12-26T15:30:00Z\",\n  \"platforms\": [\"Facebook\", \"Twitter\", \"Instagram\"],\n  \"customMessage\": \"Publication programmée avec options avancées ??\",\n  \"sendNotification\": true,\n  \"timeZone\": \"Europe/Paris\",\n  \"recurringPost\": true,\n  \"recurrencePattern\": \"weekly\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/post/{{postId}}/advanced-schedule",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"{{postId}}",
+								"advanced-schedule"
+							]
+						}
+					}
+				},
+				{
+					"name": "Cancel Scheduled Post",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/post/{{postId}}/cancel-schedule",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"{{postId}}",
+								"cancel-schedule"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Media Management",
+			"item": [
+				{
+					"name": "Upload Post Media",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "files",
+									"type": "file",
+									"src": "path/to/image1.jpg"
+								},
+								{
+									"key": "files",
+									"type": "file",
+									"src": "path/to/image2.png"
+								},
+								{
+									"key": "description",
+									"value": "Images pour la campagne marketing de fin d'année",
+									"type": "text"
+								},
+								{
+									"key": "tags",
+									"value": "marketing,campagne,fin-annee",
+									"type": "text"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/post/{{postId}}/media",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"{{postId}}",
+								"media"
+							]
+						}
+					}
+				},
+				{
+					"name": "Delete Post Media",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/post/{{postId}}/media/{{mediaId}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"{{postId}}",
+								"media",
+								"{{mediaId}}"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Search & Filtering",
+			"item": [
+				{
+					"name": "Advanced Search Posts",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"Published\",\n  \"platform\": \"Facebook\",\n  \"startDate\": \"2024-01-01T00:00:00Z\",\n  \"endDate\": \"2024-12-31T23:59:59Z\",\n  \"search\": \"marketing digital\",\n  \"tags\": [\"marketing\", \"digital\", \"innovation\"],\n  \"sortBy\": \"published\",\n  \"sortDirection\": \"desc\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/post/search?page=1&pageSize=20",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"search"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "pageSize",
+									"value": "20"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Scheduled Posts",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/post/scheduled?page=1&pageSize=15",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"scheduled"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "pageSize",
+									"value": "15"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Failed Posts",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/post/failed?page=1&pageSize=10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"failed"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "pageSize",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Posts by Date Range",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/post/date-range?startDate=2024-12-01&endDate=2024-12-31&page=1&pageSize=25",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"date-range"
+							],
+							"query": [
+								{
+									"key": "startDate",
+									"value": "2024-12-01"
+								},
+								{
+									"key": "endDate",
+									"value": "2024-12-31"
+								},
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "pageSize",
+									"value": "25"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Posts by Tag",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/post/by-tag/marketing?limit=30",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"by-tag",
+								"marketing"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "30"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Bulk Operations",
+			"item": [
+				{
+					"name": "Bulk Actions",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"action\": \"publish\",\n  \"postIds\": [\n    \"123e4567-e89b-12d3-a456-426614174000\",\n    \"123e4567-e89b-12d3-a456-426614174001\",\n    \"123e4567-e89b-12d3-a456-426614174002\"\n  ],\n  \"parameters\": {\n    \"scheduledFor\": \"2024-12-23T16:00:00Z\",\n    \"platforms\": [\"Facebook\", \"Twitter\"]\n  },\n  \"continueOnError\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/post/bulk-actions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"bulk-actions"
+							]
+						}
+					}
+				},
+				{
+					"name": "Secure Bulk Actions",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"action\": \"delete\",\n  \"postIds\": [\n    \"123e4567-e89b-12d3-a456-426614174003\",\n    \"123e4567-e89b-12d3-a456-426614174004\"\n  ],\n  \"reason\": \"Contenu obsolète - suppression programmée\",\n  \"confirmAction\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/post/secure-bulk-actions",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"secure-bulk-actions"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Analytics & Stats",
+			"item": [
+				{
+					"name": "Get Post Stats",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/post/stats?startDate=2024-01-01&endDate=2024-12-31",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"stats"
+							],
+							"query": [
+								{
+									"key": "startDate",
+									"value": "2024-01-01"
+								},
+								{
+									"key": "endDate",
+									"value": "2024-12-31"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Popular Tags",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/post/popular-tags?limit=15",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"popular-tags"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "15"
+								}
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Advanced Features",
+			"item": [
+				{
+					"name": "Create Draft from Post",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/api/post/{{postId}}/create-draft",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"post",
+								"{{postId}}",
+								"create-draft"
+							]
+						}
+					}
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Génération automatique d'un nouveau postId pour certaines requêtes",
+					"if (pm.request.method === 'POST' && pm.request.url.path.includes('post') && !pm.request.url.path.includes('search') && !pm.request.url.path.includes('bulk')) {",
+					"    const newPostId = pm.globals.replaceIn('{{$guid}}');",
+					"    pm.variables.set('newPostId', newPostId);",
+					"}",
+					"",
+					"// Vérification du token d'authentification",
+					"if (!pm.variables.get('authToken') || pm.variables.get('authToken') === 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...') {",
+					"    console.warn('?? Attention: Token d\\'authentification par défaut détecté. Veuillez configurer un vrai token JWT.');",
+					"}"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Tests automatiques pour toutes les réponses",
+					"pm.test('Status code should be successful', function () {",
+					"    pm.expect(pm.response.code).to.be.oneOf([200, 201, 204]);",
+					"});",
+					"",
+					"pm.test('Response should be JSON for non-DELETE requests', function () {",
+					"    if (pm.request.method !== 'DELETE') {",
+					"        pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json');",
+					"    }",
+					"});",
+					"",
+					"// Extraction automatique de l'ID du post créé",
+					"if (pm.response.code === 201 && pm.response.json()) {",
+					"    const responseJson = pm.response.json();",
+					"    if (responseJson.id) {",
+					"        pm.globals.set('lastCreatedPostId', responseJson.id);",
+					"        console.log('Post créé avec ID:', responseJson.id);",
+					"    }",
+					"}",
+					"",
+					"// Log des erreurs pour debugging",
+					"if (pm.response.code >= 400) {",
+					"    console.error('Erreur API:', pm.response.status, pm.response.text());",
+					"}"
+				]
+			}
+		}
+	]
+}

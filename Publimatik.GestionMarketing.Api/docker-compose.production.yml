@@ -1,0 +1,55 @@
+﻿version: '3.8'
+services:
+  publimatik-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "80:8080"
+      - "443:8443"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=https://+:8443;http://+:8080
+      - ConnectionStrings__DefaultConnection=Host=postgres;Database=publimatik_dev;Username=postgres;Password=SecurePass123!
+      - Jwt__SecretKey=bOuqANSzbz5ZyEyiwqZqU18PkXNuUm23GhDnGYKFcJKYttqlY8LIoQO4db0YXX9M
+    depends_on:
+      - postgres
+      - redis
+    volumes:
+      - ./ssl:/app/ssl:ro
+      - ./logs:/app/logs
+    restart: unless-stopped
+    
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: publimatik
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: SecurePass123!
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./backups:/backups
+    restart: unless-stopped
+    
+  redis:
+    image: redis:7-alpine
+    command: redis-server --requirepass RedisSecurePass123!
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/ssl/certs:ro
+    depends_on:
+      - publimatik-api
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:

@@ -1,0 +1,6 @@
+@Publimatik.GestionMarketing.Api_HostAddress = http://localhost:5064
+
+GET {{Publimatik.GestionMarketing.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
